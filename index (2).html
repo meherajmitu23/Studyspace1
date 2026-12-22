@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10172a">
+<title>StudySpace — Math Toolkit</title>
+<style>
+:root{--bg:#0b1020;--panel:#121b30;--panel2:#17233b;--line:#293752;--text:#eef3ff;--muted:#a8b5cc;--a:#8b7cff;--b:#42d6c5;--danger:#ff8798}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 10% 0%,#24234b 0,transparent 32%),var(--bg);color:var(--text);font:15px/1.55 Inter,system-ui,Segoe UI,sans-serif}
+button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1180px;margin:auto;padding:22px}
+header{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 0 24px;border-bottom:1px solid var(--line)}
+.brand{font-size:1.4rem;font-weight:850;letter-spacing:-.05em}.brand span{color:var(--b)}.sub{color:var(--muted);font-size:.88rem}
+nav{display:flex;gap:8px;flex-wrap:wrap}.tab{border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:9px 13px;border-radius:10px}.tab.active{background:#28254e;color:white;border-color:#6256b9}
+.hero{padding:30px 0 18px}.hero h1{font-size:clamp(2rem,5vw,3.3rem);line-height:1.08;letter-spacing:-.06em;margin:0 0 9px}.hero p{color:var(--muted);margin:0;max-width:650px}
+main{padding-top:18px}.view{display:none}.view.active{display:block}.panel{background:linear-gradient(160deg,rgba(255,255,255,.045),transparent),var(--panel);border:1px solid var(--line);border-radius:17px;padding:18px;margin-bottom:16px}
+h2{font-size:1.25rem;margin:0 0 5px;letter-spacing:-.03em}.hint{color:var(--muted);font-size:.9rem;margin:0 0 15px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.field{display:flex;flex-direction:column;gap:5px;min-width:110px;flex:1}.field label{color:var(--muted);font-size:.82rem}
+input,select{width:100%;background:#0b1426;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:10px 11px;outline:none}input:focus,select:focus{border-color:var(--a)}
+.btn{border:1px solid var(--line);background:#202d48;color:var(--text);padding:10px 14px;border-radius:10px;font-weight:700}.btn.primary{background:linear-gradient(110deg,#7869ef,#5c50c7);border:0}.btn:hover{filter:brightness(1.12)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+canvas{display:block;width:100%;height:470px;background:#f8fbff;border-radius:12px;touch-action:pan-y}
+.canvas-wrap{position:relative}.canvas-note{font-size:.82rem;color:var(--muted);margin-top:8px}
+.result{background:#0b1426;border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:13px;min-height:54px;overflow-wrap:anywhere}.result strong{color:var(--b)}.bigresult{font-size:1.2rem;font-weight:800}
+.keypad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}.key{padding:14px 5px;background:#202d48;border:1px solid var(--line);border-radius:10px;color:var(--text);font-weight:700}.key.op{color:#b8b0ff}.key.equal{background:#6558d7}
+.formula{font-family:ui-monospace,monospace;color:#b9c8ff;background:#0b1426;border-radius:8px;padding:8px 10px;display:inline-block;margin-top:8px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.mini{background:#0c1528;border:1px solid var(--line);padding:13px;border-radius:12px}.mini b{display:block;margin-bottom:4px}.mini span{color:var(--muted);font-size:.86rem}
+footer{color:var(--muted);text-align:center;padding:24px 0 12px;font-size:.84rem}
+@media(max-width:760px){.shell{padding:14px}.grid2,.grid3,.cards{grid-template-columns:1fr}.canvas-wrap canvas{height:390px}header{align-items:flex-start;flex-direction:column}.hero{padding-top:24px}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header><div><div class="brand">Study<span>Space</span> ✦</div><div class="sub">Your all-in-one mathematics study desk</div></div>
+<nav>
+<button class="tab active" data-tab="graph">Graph Paper</button><button class="tab" data-tab="calculator">Calculator</button><button class="tab" data-tab="geometry">Geometry</button><button class="tab" data-tab="functions">Function Solver</button>
+</nav></header>
+<section class="hero"><h1>Make maths <span style="color:var(--b)">clearer.</span></h1><p>Plot ideas, calculate expressions, explore geometry and solve basic functions — all in one place.</p></section>
+<main>
+<section class="view active" id="graph">
+<div class="panel"><h2>Interactive graph paper</h2><p class="hint">Tap or click the paper to mark a point. Use the controls to change the grid.</p>
+<div class="row">
+<div class="field"><label>Grid spacing</label><select id="gridSize"><option value="20">Small</option><option value="30" selected>Medium</option><option value="40">Large</option></select></div>
+<div class="field"><label>Show axes</label><select id="axes"><option value="yes">Yes</option><option value="no">No</option></select></div>
+<div class="field"><label>Point label (optional)</label><input id="pointLabel" placeholder="e.g. A"></div>
+<button class="btn" id="undoPoint">Undo point</button><button class="btn" id="clearPoints">Clear points</button>
+</div></div>
+<div class="panel canvas-wrap"><canvas id="paper" aria-label="Interactive graph paper"></canvas><div class="canvas-note" id="pointReadout">No points marked yet. Click anywhere on the graph paper.</div></div>
+</section>
+
+<section class="view" id="calculator">
+<div class="grid2">
+<div class="panel"><h2>Scientific calculator</h2><p class="hint">Supports +, −, ×, ÷, brackets, powers, square roots and common functions.</p>
+<input id="calcDisplay" placeholder="Example: (12 + 8) / 4" aria-label="Calculator expression">
+<div class="keypad" id="keypad">
+<button class="key">7</button><button class="key">8</button><button class="key">9</button><button class="key op">÷</button>
+<button class="key">4</button><button class="key">5</button><button class="key">6</button><button class="key op">×</button>
+<button class="key">1</button><button class="key">2</button><button class="key">3</button><button class="key op">−</button>
+<button class="key">0</button><button class="key">.</button><button class="key">( )</button><button class="key op">+</button>
+<button class="key">π</button><button class="key">√(</button><button class="key">x²</button><button class="key op">^</button>
+<button class="key">sin(</button><button class="key">cos(</button><button class="key">tan(</button><button class="key">⌫</button>
+<button class="key" style="grid-column:span 2">AC</button><button class="key equal" style="grid-column:span 2" id="calculate">= Calculate</button>
+</div><div class="result" id="calcResult">Your answer will appear here.</div></div>
+<div class="panel"><h2>Quick reference</h2><p class="hint">Useful constants and reminders.</p>
+<div class="cards">
+<div class="mini"><b>π (pi)</b><span>≈ 3.14159265</span></div><div class="mini"><b>e</b><span>≈ 2.71828183</span></div><div class="mini"><b>Angle mode</b><span>Trigonometry uses degrees.</span></div>
+</div><p class="hint" style="margin-top:16px">Examples you can try:</p><div class="formula">sqrt(81) + 5^2</div><br><div class="formula">sin(30) + cos(60)</div><br><div class="formula">(7 × 8) ÷ 4</div></div>
+</div></section>
+
+<section class="view" id="geometry">
+<div class="panel"><h2>Geometry calculator</h2><p class="hint">Choose a shape, enter its measurements, and calculate area and perimeter.</p>
+<div class="row"><div class="field"><label>Shape</label><select id="shape"><option value="rectangle">Rectangle</option><option value="square">Square</option><option value="triangle">Triangle (3 sides)</option><option value="circle">Circle</option><option value="parallelogram">Parallelogram</option><option value="trapezoid">Trapezoid</option></select></div></div>
+<div class="grid3" id="geoInputs" style="margin-top:12px"></div>
+<button class="btn primary" id="solveGeo" style="margin-top:14px">Calculate geometry</button><div class="result" id="geoResult">Choose a shape and enter its dimensions.</div>
+</div>
+<div class="panel"><h2>Formula library</h2><div class="cards">
+<div class="mini"><b>Rectangle</b><span>Area = length × width<br>Perimeter = 2(length + width)</span></div>
+<div class="mini"><b>Triangle</b><span>Area = ½ × base × height<br>Perimeter = a + b + c</span></div>
+<div class="mini"><b>Circle</b><span>Area = πr²<br>Circumference = 2πr</span></div>
+<div class="mini"><b>Square</b><span>Area = side²<br>Perimeter = 4 × side</span></div>
+<div class="mini"><b>Parallelogram</b><span>Area = base × height<br>Perimeter = 2(a + b)</span></div>
+<div class="mini"><b>Trapezoid</b><span>Area = ½(a + b)h<br>Perimeter = a + b + c + d</span></div>
+</div></div>
+</section>
+
+<section class="view" id="functions">
+<div class="grid2">
+<div class="panel"><h2>Function explorer</h2><p class="hint">Enter a linear or quadratic function in the form y = ax² + bx + c. Example: a=1, b=-5, c=6.</p>
+<div class="grid3">
+<div class="field"><label>a (x²)</label><input type="number" id="coefA" value="1" step="any"></div>
+<div class="field"><label>b (x)</label><input type="number" id="coefB" value="-5" step="any"></div>
+<div class="field"><label>c (constant)</label><input type="number" id="coefC" value="6" step="any"></div>
+</div><button class="btn primary" id="solveFn" style="margin-top:14px">Solve function</button>
+<div class="result" id="fnResult">Enter coefficients and solve to see roots and details.</div></div>
+<div class="panel"><h2>Function graph</h2><p class="hint">The graph updates when you solve. This is a simple coordinate plot.</p><canvas id="functionCanvas" style="height:300px"></canvas></div>
+</div>
+<div class="panel"><h2>Value table</h2><p class="hint">Values of y for selected x values.</p><div id="valueTable" class="result">Solve a function to generate a table.</div></div>
+</section>
+</main>
+<footer>StudySpace · A free student math toolkit · Built as a single HTML file for GitHub Pages</footer>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{
+ document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b===btn));
+ document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===btn.dataset.tab));
+ if(btn.dataset.tab==='graph') drawPaper(); if(btn.dataset.tab==='functions') drawFunction();
+}));
+
+// Graph paper
+const paper=$('paper'), ctx=paper.getContext('2d'); let marked=[];
+function setupCanvas(canvas,context){const dpr=window.devicePixelRatio||1,rect=canvas.getBoundingClientRect();canvas.width=Math.round(rect.width*dpr);canvas.height=Math.round(rect.height*dpr);context.setTransform(dpr,0,0,dpr,0,0);return {w:rect.width,h:rect.height};}
+function drawPaper(){
+ const {w,h}=setupCanvas(paper,ctx),step=Number($('gridSize').value);ctx.fillStyle='#f8fbff';ctx.fillRect(0,0,w,h);
+ ctx.strokeStyle='#dce6f3';ctx.lineWidth=1;
+ for(let x=0;x<w;x+=step){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke()}
+ for(let y=0;y<h;y+=step){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke()}
+ if($('axes').value==='yes'){ctx.strokeStyle='#52647e';ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(w/2,0);ctx.lineTo(w/2,h);ctx.moveTo(0,h/2);ctx.lineTo(w,h/2);ctx.stroke()}
+ marked.forEach(p=>{ctx.fillStyle='#e34e71';ctx.beginPath();ctx.arc(p.px,p.py,5,0,Math.PI*2);ctx.fill();ctx.fillStyle='#26364e';ctx.font='bold 13px sans-serif';ctx.fillText(`${p.label? p.label+' ':''}(${p.x}, ${p.y})`,p.px+8,p.py-8)});
+ $('pointReadout').textContent=marked.length?marked.map(p=>`${p.label||'Point'}: (${p.x}, ${p.y})`).join(' · '):'No points marked yet. Click anywhere on the graph paper.';
+}
+paper.addEventListener('click',e=>{const r=paper.getBoundingClientRect(),step=Number($('gridSize').value),x=Math.round((e.clientX-r.left-r.width/2)/step),y=Math.round((r.height/2-(e.clientY-r.top))/step);marked.push({px:e.clientX-r.left,py:e.clientY-r.top,x,y,label:$('pointLabel').value.trim()});drawPaper()});
+$('gridSize').addEventListener('change',drawPaper);$('axes').addEventListener('change',drawPaper);
+$('undoPoint').onclick=()=>{marked.pop();drawPaper()};$('clearPoints').onclick=()=>{marked=[];drawPaper()};
+
+// Calculator: arithmetic parser using a small tokenizer + recursive descent.
+function calcExpression(source){
+ let s=source.replace(/×/g,'*').replace(/÷/g,'/').replace(/π/g,'pi').replace(/\s+/g,'').toLowerCase(),i=0;
+ const peek=()=>s[i], eat=c=>{if(s[i]===c){i++;return true}return false};
+ function number(){if(eat('+'))return number();if(eat('-'))return -number();if(eat('(')){let v=expr();if(!eat(')'))throw Error('Missing )');return v}
+  let start=i;while(/[0-9.]/.test(peek()||''))i++;if(start===i)throw Error('Expected a number');let n=Number(s.slice(start,i));if(!Number.isFinite(n))throw Error('Invalid number');return n;}
+ function atom(){let v;
+  if(/[a-z]/.test(peek()||'')){let st=i;while(/[a-z]/.test(peek()||''))i++;let name=s.slice(st,i);if(name==='pi')return Math.PI;if(name==='e')return Math.E;
+   if(name==='sqrt'||name==='sin'||name==='cos'||name==='tan'||name==='log'||name==='ln'){if(!eat('('))throw Error('Use '+name+'(...)');let x=expr();if(!eat(')'))throw Error('Missing )');if(name==='sqrt')return Math.sqrt(x);if(name==='sin')return Math.sin(x*Math.PI/180);if(name==='cos')return Math.cos(x*Math.PI/180);if(name==='tan')return Math.tan(x*Math.PI/180);if(name==='log')return Math.log10(x);return Math.log(x)}
+   throw Error('Unknown function: '+name);
+  } else v=number();
+  return v;
+ }
+ function power(){let v=atom();if(eat('^'))v=Math.pow(v,power());return v}
+ function term(){let v=power();while(true){if(eat('*'))v*=power();else if(eat('/'))v/=power();else break}return v}
+ function expr(){let v=term();while(true){if(eat('+'))v+=term();else if(eat('-'))v-=term();else break}return v}
+ let result=expr();if(i<s.length)throw Error('Check expression near "'+s.slice(i)+'"');if(!Number.isFinite(result))throw Error('Result is not a real finite number');return result;
+}
+$('keypad').addEventListener('click',e=>{if(!e.target.classList.contains('key')||e.target.id==='calculate')return;let d=$('calcDisplay'),v=e.target.textContent;if(v==='AC')d.value='';else if(v==='⌫')d.value=d.value.slice(0,-1);else if(v==='( )')d.value+=d.value.endsWith('(')?')':'(';else if(v==='x²')d.value+='^2';else d.value+=v;d.focus()});
+function calculate(){try{$('calcResult').innerHTML='<strong>Answer:</strong> <span class="bigresult">'+calcExpression($('calcDisplay').value)+'</span>'}catch(e){$('calcResult').textContent=e.message}}
+$('calculate').onclick=calculate;$('calcDisplay').addEventListener('keydown',e=>{if(e.key==='Enter')calculate()});
+
+// Geometry
+const shapeFields={
+ rectangle:[['length','Length'],['width','Width']],square:[['side','Side']],triangle:[['a','Side a'],['b','Side b'],['c','Side c']],circle:[['r','Radius']],parallelogram:[['base','Base'],['side','Side length'],['height','Height']],trapezoid:[['a','Parallel side a'],['b','Parallel side b'],['c','Side c'],['d','Side d'],['h','Height']]
+};
+function renderGeo(){const shape=$('shape').value;$('geoInputs').innerHTML=shapeFields[shape].map(([id,label])=>`<div class="field"><label>${label}</label><input type="number" min="0" step="any" id="g_${id}" placeholder="${label}"></div>`).join('');$('geoResult').textContent='Enter measurements, then calculate.'}
+$('shape').onchange=renderGeo;
+$('solveGeo').onclick=()=>{const shape=$('shape').value,v={};for(const [id,label] of shapeFields[shape]){v[id]=Number($('g_'+id).value);if(!Number.isFinite(v[id])||v[id]<=0){$('geoResult').textContent='Please enter a positive value for '+label.toLowerCase()+'.';return}}
+ let area,perimeter,detail='';
+ if(shape==='rectangle'){area=v.length*v.width;perimeter=2*(v.length+v.width)}
+ if(shape==='square'){area=v.side**2;perimeter=4*v.side}
+ if(shape==='circle'){area=Math.PI*v.r**2;perimeter=2*Math.PI*v.r}
+ if(shape==='triangle'){if(v.a+v.b<=v.c||v.a+v.c<=v.b||v.b+v.c<=v.a){$('geoResult').textContent='These side lengths cannot form a triangle.';return}let s=(v.a+v.b+v.c)/2;area=Math.sqrt(s*(s-v.a)*(s-v.b)*(s-v.c));perimeter=v.a+v.b+v.c;detail='Heron’s formula used.'}
+ if(shape==='parallelogram'){area=v.base*v.height;perimeter=2*(v.base+v.side)}
+ if(shape==='trapezoid'){area=.5*(v.a+v.b)*v.h;perimeter=v.a+v.b+v.c+v.d}
+ $('geoResult').innerHTML=`<strong>Area:</strong> ${area.toFixed(6).replace(/\.?0+$/,'')}<br><strong>${shape==='circle'?'Circumference':'Perimeter'}:</strong> ${perimeter.toFixed(6).replace(/\.?0+$/,'')}<br><span style="color:var(--muted)">${detail}</span>`;
+};renderGeo();
+
+// Quadratic function solver and plot
+let current={a:1,b:-5,c:6};
+function fmt(n){return Number.isInteger(n)?String(n):Number(n.toFixed(5)).toString()}
+function drawFunction(){
+ const c=$('functionCanvas'),g=c.getContext('2d'),{w,h}=setupCanvas(c,g);g.fillStyle='#f8fbff';g.fillRect(0,0,w,h);
+ const ox=w/2,oy=h/2,scale=Math.min(w/12,h/8);g.strokeStyle='#e0e8f2';g.lineWidth=1;
+ for(let x=ox%scale;x<w;x+=scale){g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke()}for(let y=oy%scale;y<h;y+=scale){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke()}
+ g.strokeStyle='#53647c';g.lineWidth=1.5;g.beginPath();g.moveTo(0,oy);g.lineTo(w,oy);g.moveTo(ox,0);g.lineTo(ox,h);g.stroke();
+ const {a,b,c:cc}=current;g.strokeStyle='#6658d7';g.lineWidth=2.5;g.beginPath();let started=false;
+ for(let px=0;px<=w;px++){let x=(px-ox)/scale,y=a*x*x+b*x+cc,py=oy-y*scale;if(!Number.isFinite(py)||Math.abs(py)>h*5){started=false;continue}if(!started){g.moveTo(px,py);started=true}else g.lineTo(px,py)}g.stroke();
+}
+function solveFunction(){let a=Number($('coefA').value),b=Number($('coefB').value),c=Number($('coefC').value);if(![a,b,c].every(Number.isFinite)){ $('fnResult').textContent='Enter valid coefficients.';return}current={a,b,c};
+ let roots='';if(a===0){if(b===0)roots=c===0?'Every real number is a solution.':'No roots.';else roots='x = '+fmt(-c/b)}else{let d=b*b-4*a*c;if(d>0){let r1=(-b+Math.sqrt(d))/(2*a),r2=(-b-Math.sqrt(d))/(2*a);roots=`Two real roots: x = ${fmt(r1)} and x = ${fmt(r2)}`}else if(d===0)roots='One repeated real root: x = '+fmt(-b/(2*a));else roots='No real roots (two complex roots).'}
+ let vertex=a!==0?`Vertex: (${fmt(-b/(2*a))}, ${fmt(c-b*b/(4*a))})`:'This is a linear or constant function.';
+ $('fnResult').innerHTML=`<strong>Function:</strong> y = ${fmt(a)}x² + ${fmt(b)}x + ${fmt(c)}<br><strong>Discriminant:</strong> ${fmt(b*b-4*a*c)}<br><strong>Roots:</strong> ${roots}<br>${vertex}`;
+ let rows=[];for(let x=-5;x<=5;x++){let y=a*x*x+b*x+c;rows.push(`<tr><td>${x}</td><td>${fmt(y)}</td></tr>`)}
+ $('valueTable').innerHTML='<table style="width:100%;border-collapse:collapse;text-align:left"><tr><th style="padding:6px">x</th><th>y</th></tr>'+rows.join('')+'</table>';drawFunction();
+}
+$('solveFn').onclick=solveFunction;solveFunction();
+window.addEventListener('resize',()=>{drawPaper();drawFunction()});
+drawPaper();
+</script>
+</body>
+</html>
